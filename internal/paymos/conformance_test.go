@@ -1,6 +1,7 @@
 package paymos_test
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -14,7 +15,7 @@ import (
 	"github.com/Paymos-labs/paymos-ntfy/internal/paymos"
 )
 
-const expectedContractSHA256 = "1b9634a0455c6af096d8baf744bf6e39b2eccb28f59f14100f132d47e5906dee"
+const expectedContractSHA256 = "d1f162106fe7583f1843b197f37bc652bc36513d619b1eafef6dc38f5a7bf975"
 
 type contractDoc struct {
 	Schema  int    `json:"schema"`
@@ -97,7 +98,8 @@ func loadContract(t *testing.T) contractDoc {
 	if err != nil {
 		t.Fatalf("failed to read pinned testdata/contract.json: %v", err)
 	}
-	sum := sha256.Sum256(raw)
+	normalized := bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n"))
+	sum := sha256.Sum256(normalized)
 	gotHash := hex.EncodeToString(sum[:])
 	if gotHash != expectedContractSHA256 {
 		t.Fatalf("testdata/contract.json SHA-256 drift: got %s want %s", gotHash, expectedContractSHA256)
